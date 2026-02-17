@@ -7,149 +7,218 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  --red:      #e63946;
-  --red-dark: #8b1a22;
-  --gold:     #f4a261;
-  --cyan:     #00d4ff;
-  --green:    #39d353;
-  --bg:       #08080e;
-  --bg2:      #0e0e18;
-  --bg3:      #14141f;
-  --border:   #222233;
-  --text:     #ddd8cc;
-  --muted:    #555566;
+:root{
+  --red:#e63946;--gold:#f4a261;--cyan:#00d4ff;
+  --green:#39d353;--bg:#08080e;--bg2:#0e0e18;
+  --bg3:#14141f;--border:#222233;--text:#ddd8cc;--muted:#555566;
 }
-
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',monospace}
-
-/* scanline */
-body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.07) 3px,rgba(0,0,0,.07) 4px);pointer-events:none;z-index:9999}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.05) 3px,rgba(0,0,0,.05) 4px);pointer-events:none;z-index:9999}
 
 /* ── TOPBAR ── */
 #topbar{height:48px;background:var(--red);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0;position:relative;overflow:hidden}
 #topbar::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 38px,rgba(255,255,255,.05) 38px,rgba(255,255,255,.05) 39px)}
 .tb-brand{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:5px;color:#fff;position:relative}
 .tb-brand em{color:var(--bg);font-style:normal}
-#live-pill{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:3px;color:#fff;font-weight:700;position:relative}
-#live-pill::before{content:'';width:8px;height:8px;background:#fff;border-radius:50%;animation:livepulse 1s infinite}
-@keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.2;transform:scale(.8)}}
+#live-pill{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:3px;color:#fff;font-weight:700}
+#live-pill::before{content:'';width:8px;height:8px;background:#fff;border-radius:50%;animation:lp 1s infinite}
+@keyframes lp{0%,100%{opacity:1}50%{opacity:.15}}
 #clock{font-size:12px;color:rgba(255,255,255,.8);letter-spacing:2px}
 
-/* ── TICKER ── */
-#ticker{height:30px;background:#0a0a14;border-bottom:1px solid var(--border);display:flex;align-items:center;overflow:hidden;flex-shrink:0}
-.ticker-badge{background:var(--red);color:#fff;font-size:9px;letter-spacing:3px;font-weight:700;padding:0 14px;height:100%;display:flex;align-items:center;flex-shrink:0}
-.ticker-track{overflow:hidden;flex:1;height:100%;display:flex;align-items:center}
-.ticker-inner{white-space:nowrap;animation:scroll 35s linear infinite;font-size:11px;letter-spacing:.5px;color:rgba(255,255,255,.6)}
-@keyframes scroll{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
+/* ── KEY BAR (NEW) ── */
+#keybar{
+  height:44px;
+  background:var(--bg3);
+  border-bottom:2px solid var(--border);
+  display:flex;align-items:center;
+  gap:0;flex-shrink:0;
+  position:relative;
+  overflow:hidden;
+}
+#keybar::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg, rgba(0,212,255,.04) 0%, transparent 40%);
+  pointer-events:none;
+}
+.kb-label{
+  background:rgba(0,212,255,.1);
+  border-right:1px solid var(--border);
+  padding:0 16px;height:100%;
+  display:flex;align-items:center;gap:8px;
+  font-size:9px;letter-spacing:3px;color:var(--cyan);
+  font-weight:700;white-space:nowrap;flex-shrink:0;
+}
+.kb-label svg{width:12px;height:12px;fill:var(--cyan);flex-shrink:0}
+#key-input{
+  flex:1;
+  background:transparent;
+  border:none;
+  outline:none;
+  color:var(--cyan);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  letter-spacing:1px;
+  padding:0 16px;
+  height:100%;
+  min-width:0;
+}
+#key-input::placeholder{color:var(--muted);letter-spacing:1px}
+#key-input:focus{background:rgba(0,212,255,.03)}
+#key-status{
+  padding:0 14px;height:100%;
+  display:flex;align-items:center;gap:6px;
+  font-size:9px;letter-spacing:2px;
+  border-left:1px solid var(--border);
+  flex-shrink:0;white-space:nowrap;
+  cursor:default;
+}
+#key-status.empty{color:var(--muted)}
+#key-status.has-key{color:var(--green)}
+#key-status.has-key::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;animation:lp 2s infinite}
+#key-save{
+  background:rgba(0,212,255,.12);
+  border:none;border-left:1px solid var(--border);
+  color:var(--cyan);height:100%;padding:0 16px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px;letter-spacing:2px;
+  cursor:pointer;text-transform:uppercase;
+  transition:all .2s;white-space:nowrap;flex-shrink:0;
+}
+#key-save:hover{background:rgba(0,212,255,.22);color:#fff}
+#key-save.saved{background:rgba(57,211,83,.15);color:var(--green);border-left-color:rgba(57,211,83,.3)}
 
-/* ── APP SHELL ── */
-#app{display:flex;flex-direction:column;height:calc(100vh - 78px)}
+/* ── TICKER ── */
+#ticker{height:28px;background:#0a0a14;border-bottom:1px solid var(--border);display:flex;align-items:center;overflow:hidden;flex-shrink:0}
+.t-badge{background:var(--red);color:#fff;font-size:9px;letter-spacing:3px;font-weight:700;padding:0 12px;height:100%;display:flex;align-items:center;flex-shrink:0}
+.t-track{overflow:hidden;flex:1;height:100%;display:flex;align-items:center}
+.t-inner{white-space:nowrap;animation:tkr 30s linear infinite;font-size:10px;color:rgba(255,255,255,.5)}
+@keyframes tkr{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;height:calc(100vh - 120px)}
 #split{display:grid;grid-template-columns:1fr 1fr;flex:1;min-height:0}
 
-/* ── LEFT PANEL ── */
+/* ── LEFT ── */
 #left{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
-.phead{padding:10px 18px;border-bottom:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;gap:10px;flex-shrink:0}
-.plabel{font-size:9px;letter-spacing:3px;color:var(--red);font-weight:700;text-transform:uppercase}
+.phead{padding:9px 16px;border-bottom:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.plbl{font-size:9px;letter-spacing:3px;color:var(--red);font-weight:700}
 .psep{flex:1;height:1px;background:var(--border)}
-
-/* progress */
-#pbar-wrap{height:3px;background:var(--border);flex-shrink:0}
-#pbar{height:100%;width:0%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .4s}
-
-/* text area */
-#news-scroll{flex:1;overflow-y:auto;padding:24px 26px 16px;scroll-behavior:smooth}
-#news-scroll::-webkit-scrollbar{width:3px}
-#news-scroll::-webkit-scrollbar-track{background:var(--bg)}
-#news-scroll::-webkit-scrollbar-thumb{background:var(--red-dark);border-radius:2px}
-
-#headline-box{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--red);line-height:1.2;margin-bottom:20px;border-left:3px solid var(--red);padding-left:12px;min-height:34px}
-#text-box{font-family:'Tiro Devanagari Hindi',serif;font-size:18px;line-height:2;color:var(--text);word-break:break-word;white-space:pre-wrap}
-.cursor{display:inline-block;width:2px;height:1.1em;background:var(--cyan);margin-left:2px;vertical-align:text-bottom;animation:blink .65s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+#pbar-w{height:2px;background:var(--border);flex-shrink:0}
+#pbar{height:100%;width:0%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .25s}
+#ns{flex:1;overflow-y:auto;padding:22px 24px 14px;scroll-behavior:smooth}
+#ns::-webkit-scrollbar{width:3px}
+#ns::-webkit-scrollbar-track{background:var(--bg)}
+#ns::-webkit-scrollbar-thumb{background:#3a0a10;border-radius:2px}
+#hl{font-family:'Bebas Neue',sans-serif;font-size:27px;letter-spacing:2px;color:var(--red);line-height:1.2;margin-bottom:18px;border-left:3px solid var(--red);padding-left:12px;min-height:32px}
+#tb{font-family:'Tiro Devanagari Hindi',serif;font-size:17px;line-height:2;color:var(--text);word-break:break-word;white-space:pre-wrap}
+.cur{display:inline-block;width:2px;height:1.1em;background:var(--cyan);margin-left:2px;vertical-align:text-bottom;animation:bl .65s infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:0}}
 .hw{background:rgba(230,57,70,.16);color:var(--gold);border-radius:2px;padding:0 3px}
 
-/* ── RIGHT PANEL ── */
+/* ── RIGHT ── */
 #right{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
-#photo-stage{flex:1;position:relative;overflow:hidden;background:#000}
-.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease;display:flex;align-items:center;justify-content:center}
-.slide.on{opacity:1}
-.slide img{width:100%;height:100%;object-fit:cover;filter:saturate(.65) contrast(1.08)}
-.slide::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 45%,rgba(0,0,0,.9) 100%)}
-#photo-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--muted);font-size:11px;letter-spacing:2px;z-index:5}
-.spin{width:36px;height:36px;border:2px solid var(--border);border-top-color:var(--red);border-radius:50%;animation:spin .9s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-#photo-meta{position:absolute;bottom:0;left:0;right:0;padding:14px 18px;z-index:10;display:flex;justify-content:space-between;align-items:flex-end}
-#kw-tag{background:rgba(230,57,70,.85);color:#fff;font-size:9px;letter-spacing:2px;padding:4px 10px;text-transform:uppercase;font-weight:700}
-#src-badge{font-size:9px;color:rgba(255,255,255,.35);letter-spacing:.5px;text-align:right;max-width:200px}
-#photo-dots{display:flex;gap:5px;justify-content:center;padding:10px;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0}
+#pstage{flex:1;position:relative;overflow:hidden;background:var(--bg);min-height:0}
+
+.vcard{position:absolute;inset:0;opacity:0;transition:opacity 1s ease;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.vcard.on{opacity:1}
+.vcard-bg{position:absolute;inset:0}
+.vcard-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px}
+.vcard-icon{font-size:76px;opacity:.22;filter:grayscale(1)}
+.vcard-sep{width:46px;height:1px;opacity:.55}
+.vcard-kw{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:6px;text-align:center;padding:0 22px;word-break:break-word;opacity:.35}
+
+.photo-layer{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease}
+.photo-layer.loaded{opacity:1}
+.photo-layer img{width:100%;height:100%;object-fit:cover;filter:saturate(.7) contrast(1.1) brightness(.85)}
+.photo-layer::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 35%,rgba(0,0,0,.88) 100%)}
+
+#pmeta{position:absolute;bottom:0;left:0;right:0;padding:10px 14px;z-index:30;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#kwtag{background:rgba(230,57,70,.9);color:#fff;font-size:9px;letter-spacing:2px;padding:3px 9px;text-transform:uppercase;font-weight:700;max-width:55%}
+#srcbadge{font-size:9px;color:rgba(255,255,255,.32);text-align:right}
+#pcnt{position:absolute;top:9px;left:10px;z-index:30;font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.3)}
+#pmode{position:absolute;top:9px;right:10px;z-index:30;font-size:9px;letter-spacing:2px;padding:2px 7px;border:1px solid}
+#pmode.photo{color:var(--cyan);border-color:rgba(0,212,255,.3)}
+#pmode.card{color:var(--gold);border-color:rgba(244,162,97,.25)}
+
+#pdots{display:flex;gap:5px;justify-content:center;padding:8px;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0;flex-wrap:wrap;min-height:25px}
 .dot{width:5px;height:5px;border-radius:50%;background:var(--border);cursor:pointer;transition:all .25s}
 .dot.on{background:var(--red);transform:scale(1.5)}
-#photo-counter{position:absolute;top:12px;left:12px;z-index:20;font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.4)}
-#photo-src-mode{position:absolute;top:12px;right:12px;z-index:20;font-size:9px;letter-spacing:2px;padding:3px 8px;border:1px solid;text-transform:uppercase}
-#photo-src-mode.real{color:var(--cyan);border-color:var(--cyan)}
-#photo-src-mode.ai{color:var(--gold);border-color:var(--gold)}
 
 /* ── CONTROLS ── */
-#ctrl{height:58px;background:var(--bg3);border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;flex-shrink:0}
-.btn{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:7px 16px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;cursor:pointer;text-transform:uppercase;transition:all .2s;display:flex;align-items:center;gap:7px;white-space:nowrap}
+#ctrl{height:52px;background:var(--bg3);border-top:1px solid var(--border);display:flex;align-items:center;gap:9px;padding:0 16px;flex-shrink:0;overflow:hidden}
+.btn{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:6px 13px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;cursor:pointer;text-transform:uppercase;transition:all .2s;display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
 .btn:hover{border-color:var(--red);color:var(--red)}
 .btn.on{background:var(--red);border-color:var(--red);color:#fff}
-.btn svg{width:13px;height:13px;fill:currentColor;flex-shrink:0}
-.ctrl-sep{width:1px;height:28px;background:var(--border);flex-shrink:0}
-
-label.ctrl-lbl{font-size:9px;letter-spacing:2px;color:var(--muted);flex-shrink:0}
-input[type=range].sl{-webkit-appearance:none;height:3px;background:var(--border);outline:none;border-radius:2px;cursor:pointer}
-input[type=range].sl::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;cursor:pointer}
-#sl-speed::-webkit-slider-thumb{background:var(--red)}
+.btn svg{width:12px;height:12px;fill:currentColor}
+.csep{width:1px;height:24px;background:var(--border);flex-shrink:0}
+.clbl{font-size:9px;letter-spacing:2px;color:var(--muted);flex-shrink:0}
+input[type=range]{-webkit-appearance:none;height:3px;background:var(--border);outline:none;border-radius:2px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;cursor:pointer}
+#sl-spd::-webkit-slider-thumb{background:var(--red)}
+#sl-spd{width:70px}
 #sl-vol::-webkit-slider-thumb{background:var(--cyan)}
-#sl-speed{width:80px}
-#sl-vol{width:60px}
-
-.ctrl-r{margin-left:auto;display:flex;align-items:center;gap:10px}
-#status-lbl{font-size:9px;letter-spacing:2px;color:var(--muted)}
-#status-val{color:var(--green)}
-
-/* waveform */
-#wave{display:flex;align-items:center;gap:2px;height:20px}
+#sl-vol{width:55px}
+.cr{margin-left:auto;font-size:9px;letter-spacing:2px;color:var(--muted);white-space:nowrap}
+#stval{color:var(--green)}
+#wave{display:flex;align-items:center;gap:2px;height:18px}
 .wb{width:2px;background:var(--cyan);border-radius:1px;height:3px}
-.wb.a{animation:wa var(--d) ease-in-out infinite alternate}
-@keyframes wa{to{height:18px}}
+.wb.a{animation:wv var(--d) ease-in-out infinite alternate}
+@keyframes wv{to{height:16px}}
 
 /* ── MODAL ── */
-#modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:500;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
-#modal{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--red);width:min(720px,95vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
-.mhead{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
-.mhead h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:4px;color:var(--red)}
-.mbody{padding:18px 22px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:14px}
-.mfoot{padding:14px 22px;border-top:1px solid var(--border);background:var(--bg3);display:flex;gap:10px;justify-content:flex-end;flex-shrink:0}
+#mbg{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:500;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+#modal{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--red);width:min(680px,95vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.mh{padding:14px 20px 10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.mh h2{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:4px;color:var(--red)}
+.mb{padding:14px 20px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+.mf{padding:10px 20px;border-top:1px solid var(--border);background:var(--bg3);display:flex;gap:10px;justify-content:flex-end;flex-shrink:0}
 .flbl{font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:5px}
-input.fi,textarea.fi{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 12px;font-family:'Tiro Devanagari Hindi',serif;font-size:16px;outline:none;width:100%;transition:border-color .2s;resize:none}
-input.fi{font-family:'IBM Plex Mono',monospace;font-size:13px}
+input.fi{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;outline:none;width:100%;transition:border-color .2s}
+textarea.fi{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 12px;font-family:'Tiro Devanagari Hindi',serif;font-size:16px;height:150px;line-height:1.75;outline:none;width:100%;resize:none;transition:border-color .2s}
 input.fi:focus,textarea.fi:focus{border-color:var(--red)}
-textarea.fi{height:175px;line-height:1.75}
-.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tip{font-size:9px;color:var(--muted);letter-spacing:.5px;padding:8px 0;border-top:1px solid var(--border);line-height:1.8}
-.btn-x{background:none;border:1px solid var(--border);color:var(--muted);width:30px;height:30px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s}
-.btn-x:hover{border-color:var(--red);color:var(--red)}
-.btn-p{background:var(--red);border:none;color:#fff;padding:9px 26px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:3px;cursor:pointer;text-transform:uppercase;transition:opacity .2s}
-.btn-p:hover{opacity:.85}
-.btn-g{background:none;border:1px solid var(--border);color:var(--muted);padding:9px 18px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;cursor:pointer;text-transform:uppercase;transition:all .2s}
-.btn-g:hover{border-color:var(--text);color:var(--text)}
+.tip{font-size:10px;color:var(--muted);line-height:1.8;padding:8px 10px;border:1px solid var(--border);background:var(--bg3)}
+.tip b{color:rgba(255,255,255,.38)}
+.bx{background:none;border:1px solid var(--border);color:var(--muted);width:28px;height:28px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.bx:hover{border-color:var(--red);color:var(--red)}
+.bp{background:var(--red);border:none;color:#fff;padding:8px 22px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:3px;cursor:pointer;text-transform:uppercase}
+.bp:hover{opacity:.85}
+.bg{background:none;border:1px solid var(--border);color:var(--muted);padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;cursor:pointer;text-transform:uppercase;transition:all .2s}
+.bg:hover{border-color:var(--text);color:var(--text)}
 </style>
 </head>
 <body>
 
+<!-- TOPBAR -->
 <div id="topbar">
-  <div class="tb-brand">📡 <em>NEWS</em>READER</div>
+  <div class="tb-brand">&#x1F4E1; <em>NEWS</em>READER</div>
   <div id="live-pill">LIVE</div>
   <div id="clock">--:--:--</div>
 </div>
 
+<!-- ══ KEY BAR ══ -->
+<div id="keybar">
+  <div class="kb-label">
+    <svg viewBox="0 0 24 24"><path d="M12.65 10A6 6 0 1 0 14 14h2v2h2v-2h2v-4h-7.35zM8 14a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>
+    UNSPLASH KEY
+  </div>
+  <input
+    type="text"
+    id="key-input"
+    placeholder="यहाँ Unsplash Access Key paste करें → Real photos आएंगी  (खाली = Visual Cards)"
+    autocomplete="off"
+    spellcheck="false"
+  >
+  <div id="key-status" class="empty">NO KEY</div>
+  <button id="key-save">SAVE ✓</button>
+</div>
+
+<!-- TICKER -->
 <div id="ticker">
-  <div class="ticker-badge">ब्रेकिंग</div>
-  <div class="ticker-track"><div class="ticker-inner" id="ticker-txt">खोजी पत्रकारिता प्रणाली तैयार है &nbsp;●&nbsp; अपनी खबर लोड करें &nbsp;●&nbsp; Photos auto-fetch होंगी &nbsp;●&nbsp; TTS बोलेगा &nbsp;●&nbsp;</div></div>
+  <div class="t-badge">&#x092C;&#x094D;&#x0930;&#x0947;&#x0915;&#x093F;&#x0902;&#x0917;</div>
+  <div class="t-track">
+    <div class="t-inner" id="tkr">NewsReader &#x2014; LOAD &#x0915;&#x0930;&#x0947;&#x0902; &#x0914;&#x0930; &#x091A;&#x0932;&#x093E;&#x090F;&#x0902; &#x25CF; Unsplash Key &#x0921;&#x093E;&#x0932;&#x0947;&#x0902; &#x25CF; Real Photos &#x0906;&#x090F;&#x0902;&#x0917;&#x0940; &#x25CF;</div>
+  </div>
 </div>
 
 <div id="app">
@@ -158,475 +227,502 @@ textarea.fi{height:175px;line-height:1.75}
     <!-- LEFT -->
     <div id="left">
       <div class="phead">
-        <div class="plabel">📰 LIVE FEED</div>
+        <div class="plbl">&#x1F4F0; LIVE FEED</div>
         <div class="psep"></div>
         <div id="wave">
           <div class="wb" style="--d:.4s"></div><div class="wb" style="--d:.7s"></div>
           <div class="wb" style="--d:.3s"></div><div class="wb" style="--d:.9s"></div>
           <div class="wb" style="--d:.5s"></div><div class="wb" style="--d:.6s"></div>
-          <div class="wb" style="--d:.4s"></div><div class="wb" style="--d:.8s"></div>
+          <div class="wb" style="--d:.8s"></div>
         </div>
       </div>
-      <div id="pbar-wrap"><div id="pbar"></div></div>
-      <div id="news-scroll">
-        <div id="headline-box"></div>
-        <div id="text-box"></div><span class="cursor" id="cur"></span>
+      <div id="pbar-w"><div id="pbar"></div></div>
+      <div id="ns">
+        <div id="hl"></div>
+        <div id="tb"></div><span class="cur" id="cur"></span>
       </div>
     </div>
 
     <!-- RIGHT -->
     <div id="right">
       <div class="phead">
-        <div class="plabel">📸 AUTO PHOTO</div>
+        <div class="plbl">&#x1F4F8; AUTO PHOTO</div>
         <div class="psep"></div>
-        <div id="photo-status-lbl" style="font-size:9px;letter-spacing:2px;color:var(--muted)">STANDBY</div>
+        <div id="pstlbl" style="font-size:9px;letter-spacing:2px;color:var(--muted)">STANDBY</div>
       </div>
-      <div id="photo-stage">
-        <div id="photo-overlay"><div class="spin"></div><div>फोटो खोज रहे हैं...</div></div>
-        <div id="photo-counter">0 / 0</div>
-        <div id="photo-src-mode" class="real">—</div>
-        <div id="photo-meta">
-          <div id="kw-tag">—</div>
-          <div id="src-badge">—</div>
+      <div id="pstage">
+        <div id="pcnt">0 / 0</div>
+        <div id="pmode" class="card">STANDBY</div>
+        <div id="pmeta">
+          <div id="kwtag">&#x2014;</div>
+          <div id="srcbadge">&#x2014;</div>
         </div>
       </div>
-      <div id="photo-dots"></div>
+      <div id="pdots"></div>
     </div>
+
   </div>
 
   <!-- CONTROLS -->
   <div id="ctrl">
     <button class="btn" id="btn-load">
-      <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>
-      LOAD
+      <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>LOAD
     </button>
     <button class="btn" id="btn-play">
-      <svg viewBox="0 0 24 24" id="play-ico"><path d="M8 5v14l11-7z"/></svg>
-      PLAY
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>PLAY
     </button>
     <button class="btn" id="btn-tts">
       <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.97z"/></svg>
-      TTS&nbsp;<span id="tts-lbl">OFF</span>
+      TTS <span id="ttslbl">OFF</span>
     </button>
-    <div class="ctrl-sep"></div>
-    <label class="ctrl-lbl">VOL</label>
-    <input type="range" class="sl" id="sl-vol" min="0" max="1" step="0.05" value="0.85">
-    <div class="ctrl-sep"></div>
-    <label class="ctrl-lbl">SPEED</label>
-    <input type="range" class="sl" id="sl-speed" min="15" max="130" value="50">
-    <span id="spd-val" style="font-size:9px;color:var(--muted);letter-spacing:1px">50</span>
-    <div class="ctrl-r">
-      <div id="status-lbl">STATUS: <span id="status-val">READY</span></div>
-    </div>
+    <div class="csep"></div>
+    <div class="clbl">VOL</div>
+    <input type="range" id="sl-vol" min="0" max="1" step="0.05" value="0.85">
+    <div class="csep"></div>
+    <div class="clbl">SPD</div>
+    <input type="range" id="sl-spd" min="15" max="130" value="50">
+    <span id="spdval" style="font-size:9px;color:var(--muted)">50</span>
+    <div class="cr">STATUS:&nbsp;<span id="stval">READY</span></div>
   </div>
 </div>
 
-<!-- MODAL -->
-<div id="modal-bg">
+<!-- MODAL — no key field here anymore -->
+<div id="mbg">
   <div id="modal">
-    <div class="mhead">
-      <h2>📰 NEWS SETUP</h2>
-      <button class="btn-x" id="mc">✕</button>
+    <div class="mh">
+      <h2>&#x1F4F0; NEWS SETUP</h2>
+      <button class="bx" id="mc">&#x2715;</button>
     </div>
-    <div class="mbody">
+    <div class="mb">
       <div>
-        <div class="flbl">📌 Headline</div>
-        <input class="fi" id="i-head" type="text" placeholder="मुख्य शीर्षक यहाँ लिखें..." value="स्पा की आड़ में देहव्यापार का काला साम्राज्य">
-      </div>
-      <div class="frow">
-        <div>
-          <div class="flbl">🔑 Photo Keywords (English, comma-separated)</div>
-          <input class="fi" id="i-kw" type="text" placeholder="lucknow, police, crime" value="lucknow india, police patrol, crime investigation, india justice, city night">
-        </div>
-        <div>
-          <div class="flbl">🔑 Unsplash Access Key (वैकल्पिक — खाली = AI photos)</div>
-          <input class="fi" id="i-ukey" type="text" placeholder="खाली छोड़ें → AI photos auto आएंगी">
-        </div>
+        <div class="flbl">&#x1F4CC; Headline</div>
+        <input class="fi" id="i-head" type="text" value="&#x0938;&#x094D;&#x092A;&#x093E; &#x0915;&#x0940; &#x0906;&#x0921;&#x093C; &#x092E;&#x0947;&#x0902; &#x0926;&#x0947;&#x0939;&#x0935;&#x094D;&#x092F;&#x093E;&#x092A;&#x093E;&#x0930; &#x0915;&#x093E; &#x0915;&#x093E;&#x0932;&#x093E; &#x0938;&#x093E;&#x092E;&#x094D;&#x0930;&#x093E;&#x091C;&#x094D;&#x092F;">
       </div>
       <div>
-        <div class="flbl">📝 News Text (खबर पेस्ट करें)</div>
-        <textarea class="fi" id="i-news">लखनऊ। उत्तर प्रदेश की राजधानी लखनऊ में इन दिनों एक अजीब दोहरा खेल चल रहा है। बाहर से देखने पर ये आधुनिक स्पा सेंटर दिखते हैं — चमकते बोर्ड, सजी-धजी दुकानें, पेशेवर नाम। लेकिन इनकी चमकदार बाहरी दीवारों के पीछे एक घिनौना सच छुपा है — देहव्यापार का संगठित, सुनियोजित और तकनीक-संचालित धंधा।
+        <div class="flbl">&#x1F50D; Photo Keywords (English, comma se)</div>
+        <input class="fi" id="i-kw" value="lucknow, india police, crime, justice, city">
+      </div>
+      <div>
+        <div class="flbl">&#x1F4DD; News Text</div>
+        <textarea class="fi" id="i-news">&#x0932;&#x0916;&#x0928;&#x090A;&#x0964; &#x0909;&#x0924;&#x094D;&#x0924;&#x0930; &#x092A;&#x094D;&#x0930;&#x0926;&#x0947;&#x0936; &#x0915;&#x0940; &#x0930;&#x093E;&#x091C;&#x0927;&#x093E;&#x0928;&#x0940; &#x0932;&#x0916;&#x0928;&#x090A; &#x092E;&#x0947;&#x0902; &#x0907;&#x0928; &#x0926;&#x093F;&#x0928;&#x094B;&#x0902; &#x090F;&#x0915; &#x0905;&#x091C;&#x0940;&#x092C; &#x0926;&#x094B;&#x0939;&#x0930;&#x093E; &#x0916;&#x0947;&#x0932; &#x091A;&#x0932; &#x0930;&#x0939;&#x093E; &#x0939;&#x0948;&#x0964;
 
-आलमबाग, कृष्णानगर और एलडीए कालोनी में तो पूरी की पूरी स्पा सेंटरों की मंडी लगी है। इन इलाकों में हर गली में दो-दो, तीन-तीन स्पा चल रहे हैं — जहाँ शराब, बीयर, सिगरेट के साथ जिस्म भी परोसा जा रहा है।
-
-पुलिस को ह्यूमन ट्रैफिकिंग में भी इनके तारों को जोड़कर जाँच करने की जरूरत है। यह रोजाना नई-नई लड़कियाँ लाते कहाँ से हैं? कोई बड़ा गैंग तो इन सबके पीछे काम नहीं कर रहा?</textarea>
+&#x0906;&#x0932;&#x092E;&#x0917;&#x093E;&#x0902;&#x0935;, &#x0915;&#x0943;&#x0937;&#x094D;&#x0923;&#x093E;&#x0928;&#x0917;&#x0930; &#x0914;&#x0930; &#x090F;&#x090B;&#x0921;&#x0940;&#x090F; &#x0915;&#x093E;&#x0932;&#x094B;&#x0928;&#x0940; &#x092E;&#x0947;&#x0902; &#x0938;&#x094D;&#x092A;&#x093E; &#x0938;&#x0947;&#x0902;&#x091F;&#x0930;&#x094B;&#x0902; &#x0915;&#x0940; &#x092E;&#x0902;&#x0921;&#x0940; &#x0932;&#x0917;&#x0940; &#x0939;&#x0948;&#x0964; &#x092A;&#x0941;&#x0932;&#x093F;&#x0938; &#x0915;&#x094B; &#x0939;&#x094D;&#x092F;&#x0942;&#x092E;&#x0928; &#x091F;&#x094D;&#x0930;&#x0948;&#x092B;&#x093F;&#x0915;&#x093F;&#x0902;&#x0917; &#x0915;&#x0947; &#x0924;&#x093E;&#x0930;&#x094B;&#x0902; &#x0938;&#x0947; &#x091C;&#x093E;&#x0902;&#x091A; &#x091C;&#x094B;&#x0921;&#x093C;&#x0928;&#x0940; &#x0939;&#x094B;&#x0917;&#x0940;&#x0964;</textarea>
       </div>
       <div class="tip">
-        💡 <strong>Photos:</strong> Unsplash key → real news photos &nbsp;|&nbsp; Key खाली → AI-generated photos (Pollinations, बिल्कुल free)<br>
-        📌 Free Unsplash key: <strong>unsplash.com/developers</strong> → New Application → copy "Access Key"<br>
-        🌐 <strong>GitHub Pages:</strong> इस index.html को repo में डालें → Settings → Pages → Deploy
+        &#x1F511; <b>Key &#x0B70;par &#x0921;&#x093E;&#x0932;&#x0928;&#x0947; &#x0915;&#x0940; &#x091C;&#x0930;&#x0942;&#x0930;&#x0924; &#x0928;&#x0939;&#x0940;&#x0902;</b> &#x2014; &#x0B70;par &#x0935;&#x093E;&#x0932;&#x0947; KEY BAR &#x092E;&#x0947;&#x0902; &#x090F;&#x0915; &#x092C;&#x093E;&#x0930; &#x0921;&#x093E;&#x0932;&#x0947;&#x0902; &#x2192; SAVE &#x0915;&#x0930;&#x0947;&#x0902; &#x2192; &#x0939;&#x0930; &#x092C;&#x093E;&#x0930; &#x0915;&#x093E;&#x092E; &#x0915;&#x0930;&#x0947;&#x0917;&#x0940;
       </div>
     </div>
-    <div class="mfoot">
-      <button class="btn-g" id="btn-demo">▷ DEMO</button>
-      <button class="btn-p" id="btn-start">▶ शुरू करें</button>
+    <div class="mf">
+      <button class="bg" id="btn-demo">&#x25B7; DEMO</button>
+      <button class="bp" id="btn-start">&#x25B6; &#x0936;&#x0941;&#x0930;&#x0942; &#x0915;&#x0930;&#x0947;&#x0902;</button>
     </div>
   </div>
 </div>
 
 <script>
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ═══════════════════════════
 // STATE
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-const S = {
-  headline:'', news:'', keywords:[], ukey:'',
-  photos:[], curPhoto:0,
-  ti:0, hlDone:false,
-  playing:false, ttsOn:false,
-  tTimer:null, hlTimer:null, photoTimer:null,
-  speed:50, vol:0.85,
-  buf:'',
+// ═══════════════════════════
+const S={
+  headline:'',news:'',kws:[],
+  slides:[],cur:0,
+  ti:0,hlDone:false,playing:false,ttsOn:false,
+  tT:null,hlT:null,photoT:null,
+  speed:50,vol:.85,buf:''
 };
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ═══════════════════════════
+// KEY BAR LOGIC
+// ═══════════════════════════
+const keyInput  = document.getElementById('key-input');
+const keyStatus = document.getElementById('key-status');
+const keySave   = document.getElementById('key-save');
+
+// Load saved key from localStorage on startup
+(function loadKey(){
+  const saved = localStorage.getItem('nr_ukey') || '';
+  if(saved){ keyInput.value=saved; markKeySet(true); }
+})();
+
+function getKey(){ return keyInput.value.trim(); }
+
+function markKeySet(has){
+  if(has){
+    keyStatus.textContent='KEY SET ✓';
+    keyStatus.className='has-key';
+    keySave.textContent='SAVED ✓';
+    keySave.className='saved';
+  } else {
+    keyStatus.textContent='NO KEY';
+    keyStatus.className='empty';
+    keySave.textContent='SAVE ✓';
+    keySave.className='';
+  }
+}
+
+keySave.onclick=()=>{
+  const k=getKey();
+  if(k){
+    localStorage.setItem('nr_ukey',k);
+    markKeySet(true);
+    // flash feedback
+    keySave.textContent='SAVED! ✓';
+    setTimeout(()=>keySave.textContent='SAVED ✓',1500);
+  } else {
+    localStorage.removeItem('nr_ukey');
+    markKeySet(false);
+  }
+};
+
+// live update status as user types
+keyInput.addEventListener('input',()=>{
+  markKeySet(false);
+  keySave.textContent='SAVE ✓';
+  keySave.className='';
+});
+
+// save on Enter key
+keyInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter') keySave.click();
+});
+
+// ═══════════════════════════
 // CLOCK
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-const clock = ()=>{
-  document.getElementById('clock').textContent =
+// ═══════════════════════════
+setInterval(()=>{
+  document.getElementById('clock').textContent=
     new Date().toLocaleTimeString('hi-IN',{hour12:false});
-};
-setInterval(clock,1000); clock();
+},1000);
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ═══════════════════════════
 // MODAL
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-const modal = document.getElementById('modal-bg');
-document.getElementById('btn-load').onclick = ()=>modal.style.display='flex';
-document.getElementById('mc').onclick = ()=>modal.style.display='none';
-document.getElementById('btn-start').onclick = startFromModal;
-document.getElementById('btn-demo').onclick = runDemo;
+// ═══════════════════════════
+const mbg=document.getElementById('mbg');
+document.getElementById('btn-load').onclick=()=>mbg.style.display='flex';
+document.getElementById('mc').onclick=()=>mbg.style.display='none';
+document.getElementById('btn-start').onclick=go;
+document.getElementById('btn-demo').onclick=runDemo;
 
-function startFromModal(){
-  S.headline = document.getElementById('i-head').value.trim();
-  S.news     = document.getElementById('i-news').value.trim();
-  S.keywords = document.getElementById('i-kw').value.split(',').map(k=>k.trim()).filter(Boolean);
-  S.ukey     = document.getElementById('i-ukey').value.trim();
-  if(!S.news){alert('कृपया खबर का टेक्स्ट डालें।');return;}
-  modal.style.display='none';
+function go(){
+  S.headline=document.getElementById('i-head').value.trim();
+  S.news=document.getElementById('i-news').value.trim();
+  S.kws=document.getElementById('i-kw').value.split(',').map(k=>k.trim()).filter(Boolean);
+  if(!S.news){alert('News text daalen.');return;}
+  mbg.style.display='none';
   init();
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ═══════════════════════════
 // INIT
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ═══════════════════════════
 function init(){
   stopAll();
-  Object.assign(S,{ti:0,hlDone:false,curPhoto:0,photos:[],buf:''});
-  document.getElementById('headline-box').textContent='';
-  document.getElementById('text-box').textContent='';
+  Object.assign(S,{ti:0,hlDone:false,cur:0,slides:[],buf:''});
+  document.getElementById('hl').textContent='';
+  document.getElementById('tb').textContent='';
   document.getElementById('pbar').style.width='0%';
-  document.getElementById('photo-dots').innerHTML='';
-  document.getElementById('photo-stage').querySelectorAll('.slide').forEach(e=>e.remove());
-  document.getElementById('photo-overlay').style.display='flex';
   document.getElementById('cur').style.display='inline-block';
-  setStatus('INITIALIZING');
-
-  // ticker
-  document.getElementById('ticker-txt').textContent =
-    '  '+S.headline+'  ●  '+S.keywords.join(' | ')+'  ●  LIVE  ●  ';
-
-  buildPhotos().then(()=>{
-    startTyping();
-    startSlideshow();
-  });
+  setSt('BUILDING');
+  document.getElementById('tkr').textContent=
+    '  '+S.headline+'  ●  '+S.kws.join(' | ')+'  ●  LIVE  ●  ';
+  buildSlides();
+  startTyping();
+  startSlideshow();
+  // fetch real photos in background
+  const key=getKey();
+  if(key) fetchUnsplash(key);
+  else fetchWiki();
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PHOTO SYSTEM: Unsplash → Pollinations AI fallback
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-async function buildPhotos(){
-  setStatus('FETCHING PHOTOS');
-  document.getElementById('photo-status-lbl').textContent='FETCHING...';
-  const kws = S.keywords.length ? S.keywords : ['india city','crime','justice','news'];
-  let photos=[], mode='ai';
+// ═══════════════════════════
+// VISUAL CARD THEMES
+// ═══════════════════════════
+const THEMES=[
+  {icon:'🔍',bg:'radial-gradient(ellipse at 30% 40%,#1a0520 0%,#05050f 60%,#000008 100%)',accent:'#9b59b6'},
+  {icon:'⚖️',bg:'radial-gradient(ellipse at 70% 30%,#001a20 0%,#050a0f 60%,#000508 100%)',accent:'#00d4ff'},
+  {icon:'📰',bg:'radial-gradient(ellipse at 50% 60%,#200505 0%,#0f0505 60%,#080000 100%)',accent:'#e63946'},
+  {icon:'🚨',bg:'radial-gradient(ellipse at 20% 70%,#1a0800 0%,#0f0500 60%,#080300 100%)',accent:'#f4a261'},
+  {icon:'🏛️',bg:'radial-gradient(ellipse at 80% 20%,#0a0a1a 0%,#050510 60%,#020208 100%)',accent:'#a8d8a8'},
+  {icon:'📡',bg:'radial-gradient(ellipse at 40% 50%,#00100a 0%,#050f08 60%,#020805 100%)',accent:'#39d353'},
+  {icon:'🔒',bg:'radial-gradient(ellipse at 60% 40%,#180010 0%,#0f000a 60%,#080005 100%)',accent:'#ff6b9d'},
+  {icon:'🌆',bg:'radial-gradient(ellipse at 50% 80%,#101020 0%,#080810 60%,#030308 100%)',accent:'#ffd700'},
+];
 
-  // ── Try Unsplash if key provided ──
-  if(S.ukey){
-    try{
-      for(const q of kws.slice(0,5)){
-        const r = await fetch(
-          `https://api.unsplash.com/search/photos?query=${encodeURIComponent(q)}&per_page=2&orientation=landscape`,
-          {headers:{Authorization:`Client-ID ${S.ukey}`}}
-        );
-        if(r.ok){
-          const d = await r.json();
-          d.results.forEach(p=>photos.push({
-            url: p.urls.regular+'&w=900&q=75',
-            kw:  q,
-            credit: `📷 ${p.user.name} · Unsplash`,
-            mode:'real'
-          }));
-        }
-      }
-      if(photos.length) mode='real';
-    }catch(e){ console.warn('Unsplash error:',e); }
-  }
-
-  // ── Pollinations AI fallback (always free, no key) ──
-  if(photos.length < 4){
-    const aiKws = kws.slice(0,6);
-    for(const q of aiKws){
-      const prompt = encodeURIComponent(
-        `photojournalism news photo about "${q}", cinematic, dramatic lighting, high resolution`
-      );
-      const seed = Math.floor(Math.random()*99999);
-      photos.push({
-        url:  `https://image.pollinations.ai/prompt/${prompt}?width=900&height=506&seed=${seed}&nologo=true`,
-        kw:   q,
-        credit:'🤖 AI Generated · Pollinations',
-        mode:'ai'
-      });
-    }
-    if(!S.ukey || !photos.some(p=>p.mode==='real')) mode='ai';
-  }
-
-  S.photos = photos;
-  document.getElementById('photo-status-lbl').textContent =
-    mode==='real' ? `${photos.filter(p=>p.mode==='real').length} REAL PHOTOS` : `AI PHOTOS`;
-  renderSlides(mode);
-}
-
-function renderSlides(mode){
-  const stage = document.getElementById('photo-stage');
-  stage.querySelectorAll('.slide').forEach(e=>e.remove());
-  document.getElementById('photo-overlay').style.display='none';
-  document.getElementById('photo-dots').innerHTML='';
-
-  S.photos.forEach((p,i)=>{
-    const div = document.createElement('div');
-    div.className='slide'+(i===0?' on':'');
-    div.dataset.i=i;
-    const img=document.createElement('img');
-    img.src=p.url; img.alt=p.kw; img.loading='lazy';
-    // placeholder blur while loading
-    img.style.filter='saturate(.65) contrast(1.08) blur(8px)';
-    img.onload=()=>{ img.style.transition='filter .8s'; img.style.filter='saturate(.65) contrast(1.08) blur(0)'; };
-    div.appendChild(img);
+// ═══════════════════════════
+// BUILD SLIDES (instant)
+// ═══════════════════════════
+function buildSlides(){
+  const stage=document.getElementById('pstage');
+  stage.querySelectorAll('.vcard,.photo-layer').forEach(e=>e.remove());
+  document.getElementById('pdots').innerHTML='';
+  S.slides=[];
+  const kws=S.kws.length?S.kws:['news','live','report'];
+  kws.forEach((kw,i)=>{
+    const th=THEMES[i%THEMES.length];
+    const div=document.createElement('div');
+    div.className='vcard'+(i===0?' on':'');
+    const bg=document.createElement('div');
+    bg.className='vcard-bg';
+    bg.style.background=th.bg;
+    const cnt=document.createElement('div');
+    cnt.className='vcard-content';
+    cnt.innerHTML=
+      `<div class="vcard-icon">${th.icon}</div>`+
+      `<div class="vcard-sep" style="background:${th.accent}"></div>`+
+      `<div class="vcard-kw" style="color:${th.accent}">${kw.toUpperCase()}</div>`;
+    div.appendChild(bg);div.appendChild(cnt);
     stage.appendChild(div);
-
     const dot=document.createElement('div');
     dot.className='dot'+(i===0?' on':'');
-    dot.onclick=()=>showPhoto(i);
-    document.getElementById('photo-dots').appendChild(dot);
+    dot.onclick=()=>showSlide(i);
+    document.getElementById('pdots').appendChild(dot);
+    S.slides.push({kw,th,hasPhoto:false,el:div,photoEl:null,credit:''});
   });
-
-  showPhoto(0,mode);
+  document.getElementById('pstlbl').textContent=kws.length+' VISUALS';
+  showSlide(0);
 }
 
-function showPhoto(i, modeOverride){
-  if(!S.photos.length) return;
-  S.curPhoto=i;
-  document.querySelectorAll('.slide').forEach((s,j)=>s.classList.toggle('on',j===i));
-  document.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('on',j===i));
-  const p=S.photos[i];
-  document.getElementById('kw-tag').textContent=p.kw.toUpperCase();
-  document.getElementById('src-badge').textContent=p.credit;
-  document.getElementById('photo-counter').textContent=`${i+1} / ${S.photos.length}`;
-  const modeEl=document.getElementById('photo-src-mode');
-  const m = modeOverride || p.mode;
-  modeEl.textContent = m==='real'?'REAL PHOTO':'AI PHOTO';
-  modeEl.className=''; modeEl.id='photo-src-mode';
-  modeEl.classList.add(m==='real'?'real':'ai');
+function showSlide(i){
+  if(!S.slides.length)return;
+  S.cur=i;
+  S.slides.forEach((s,j)=>{
+    if(s.el)s.el.classList.toggle('on',j===i);
+    if(s.photoEl)s.photoEl.classList.toggle('on',j===i);
+  });
+  document.querySelectorAll('#pdots .dot').forEach((d,j)=>d.classList.toggle('on',j===i));
+  updateMeta(i);
 }
 
+function updateMeta(i){
+  if(!S.slides[i])return;
+  const s=S.slides[i];
+  document.getElementById('kwtag').textContent=s.kw.toUpperCase();
+  document.getElementById('pcnt').textContent=(i+1)+' / '+S.slides.length;
+  const pm=document.getElementById('pmode');
+  if(s.hasPhoto){
+    document.getElementById('srcbadge').textContent=s.credit;
+    pm.textContent='REAL PHOTO';pm.className='photo';pm.id='pmode';
+  } else {
+    document.getElementById('srcbadge').textContent='Visual Card';
+    pm.textContent='VISUAL';pm.className='card';pm.id='pmode';
+  }
+}
+
+// ═══════════════════════════
+// PHOTO INJECTION
+// ═══════════════════════════
+function injectPhoto(i,url,credit){
+  const s=S.slides[i];
+  if(!s||s.hasPhoto)return;
+  const layer=document.createElement('div');
+  layer.className='photo-layer'+(i===S.cur?' on':'');
+  const img=document.createElement('img');
+  img.alt=s.kw;
+  img.onload=()=>{ layer.classList.add('loaded'); if(i===S.cur)updateMeta(i); };
+  img.onerror=()=>layer.remove();
+  img.src=url;
+  layer.appendChild(img);
+  document.getElementById('pstage').appendChild(layer);
+  s.hasPhoto=true;s.photoEl=layer;s.credit=credit;
+}
+
+async function fetchUnsplash(key){
+  document.getElementById('pstlbl').textContent='FETCHING...';
+  let loaded=0;
+  for(let i=0;i<S.slides.length&&i<6;i++){
+    try{
+      const r=await tFetch(
+        'https://api.unsplash.com/search/photos?query='+enc(S.slides[i].kw)+'&per_page=1&orientation=landscape',
+        {headers:{Authorization:'Client-ID '+key}},8000
+      );
+      if(r&&r.ok){
+        const d=await r.json();
+        if(d.results&&d.results[0]){
+          injectPhoto(i,d.results[0].urls.regular,'📷 '+d.results[0].user.name+' · Unsplash');
+          loaded++;
+        }
+      }
+    }catch(e){}
+  }
+  document.getElementById('pstlbl').textContent=loaded>0?loaded+' REAL PHOTOS':'VISUALS';
+}
+
+async function fetchWiki(){
+  let loaded=0;
+  for(let i=0;i<S.slides.length&&i<5;i++){
+    try{
+      const r=await tFetch(
+        'https://en.wikipedia.org/api/rest_v1/page/summary/'+
+        enc(S.slides[i].kw.replace(/ /g,'_')),{},6000
+      );
+      if(r&&r.ok){
+        const d=await r.json();
+        if(d.thumbnail&&d.thumbnail.source){
+          injectPhoto(i,d.thumbnail.source.replace(/\/\d+px-/,'/640px-'),'📖 '+d.title+' · Wikipedia');
+          loaded++;
+        }
+      }
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,250));
+  }
+  if(loaded>0) document.getElementById('pstlbl').textContent=loaded+' PHOTOS';
+}
+
+async function tFetch(url,opts={},ms=6000){
+  const ac=new AbortController();
+  const id=setTimeout(()=>ac.abort(),ms);
+  try{const r=await fetch(url,{...opts,signal:ac.signal});clearTimeout(id);return r;}
+  catch(e){clearTimeout(id);return null;}
+}
+function enc(s){return encodeURIComponent(s);}
+
+// ═══════════════════════════
+// SLIDESHOW
+// ═══════════════════════════
 function startSlideshow(){
-  clearInterval(S.photoTimer);
-  S.photoTimer=setInterval(()=>{
-    const nx=(S.curPhoto+1)%S.photos.length;
-    showPhoto(nx);
-    // sync keyword badge with reading progress
-    const prog = S.ti/Math.max(S.news.length,1);
-    const ki=Math.min(Math.floor(prog*S.keywords.length),S.keywords.length-1);
-    if(S.keywords[ki]) document.getElementById('kw-tag').textContent=S.keywords[ki].toUpperCase();
+  clearInterval(S.photoT);
+  S.photoT=setInterval(()=>{
+    showSlide((S.cur+1)%Math.max(S.slides.length,1));
+    if(S.kws.length){
+      const ki=Math.min(Math.floor((S.ti/Math.max(S.news.length,1))*S.kws.length),S.kws.length-1);
+      if(S.kws[ki]) document.getElementById('kwtag').textContent=S.kws[ki].toUpperCase();
+    }
   },5500);
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ═══════════════════════════
 // TYPING ENGINE
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ═══════════════════════════
+const HW=['लखनऊ','पुलिस','स्पा','मानव तस्करी','ह्यूमन ट्रैफिकिंग','गिरोह','अपराध','पीड़ित','AHTU','STF','धंधा','गैंग','आलमबाग','गोमतीनगर','हजरतगंज','उत्तर प्रदेश','यूपी'];
+
 function startTyping(){
   S.playing=true;
-  setBtnPlay('PAUSE','M6 19h4V5H6v14zm8-14v14h4V5h-4z');
-  setStatus('TYPING');
-  typeHL();
+  setBP('PAUSE','M6 19h4V5H6v14zm8-14v14h4V5h-4z');
+  document.getElementById('btn-play').classList.add('on');
+  setSt('TYPING');typeHL();
 }
-
 function typeHL(){
   if(S.hlDone){typeBody();return;}
-  const el=document.getElementById('headline-box');
-  const txt=S.headline;
-  let i=0;
+  const el=document.getElementById('hl'),txt=S.headline;let i=0;
   function t(){
-    if(!S.playing) return;
-    if(i<txt.length){el.textContent+=txt[i++];S.hlTimer=setTimeout(t,S.speed*.55);}
-    else{S.hlDone=true;setTimeout(typeBody,500);}
+    if(!S.playing)return;
+    if(i<txt.length){el.textContent+=txt[i++];S.hlT=setTimeout(t,S.speed*.5);}
+    else{S.hlDone=true;setTimeout(typeBody,450);}
   }
   t();
 }
-
-// Highlight keyword list (add your own)
-const HW=['लखनऊ','पुलिस','स्पा','मानव तस्करी','ह्यूमन ट्रैफिकिंग','गिरोह','अपराध','पीड़ित','AHTU','STF','धंधा','गैंग','आलमबाग','गोमतीनगर','हजरतगंज','जानकीपुरम','यूपी','उत्तर प्रदेश'];
-
 function typeBody(){
-  if(!S.playing) return;
-  const el=document.getElementById('text-box');
+  if(!S.playing)return;
+  if(S.ttsOn&&S.ti===0)speakAll(S.news);
   const txt=S.news;
-
-  if(S.ttsOn && S.ti===0) speakAll(txt);
-
   function tick(){
-    if(!S.playing) return;
+    if(!S.playing)return;
     if(S.ti>=txt.length){
-      document.getElementById('cur').style.display='none';
-      setStatus('COMPLETE');
-      setBtnPlay('REPLAY','M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z');
-      document.getElementById('btn-play').classList.remove('on');
-      return;
+      document.getElementById('cur').style.display='none';setSt('DONE');
+      setBP('REPLAY','M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z');
+      document.getElementById('btn-play').classList.remove('on');return;
     }
     S.buf+=txt[S.ti++];
-    const pct=(S.ti/txt.length)*100;
-    document.getElementById('pbar').style.width=pct+'%';
+    document.getElementById('pbar').style.width=(S.ti/txt.length*100)+'%';
     renderBody(S.buf);
-    const sc=document.getElementById('news-scroll');
-    sc.scrollTop=sc.scrollHeight;
-
+    document.getElementById('ns').scrollTop=document.getElementById('ns').scrollHeight;
     const ch=txt[S.ti-1];
     let d=S.speed;
-    if('।॥.!?।'.includes(ch)) d=S.speed*9;
-    else if(',:;—–'.includes(ch)) d=S.speed*4;
-    else if(ch===' ') d=S.speed*1.6;
-    S.tTimer=setTimeout(tick,d);
+    if('।॥.!?'.includes(ch))d=S.speed*9;
+    else if(',:;—–'.includes(ch))d=S.speed*3.5;
+    else if(ch===' ')d=S.speed*1.5;
+    S.tT=setTimeout(tick,d);
   }
   tick();
 }
-
 function renderBody(raw){
-  let h = raw
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    .replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
-  HW.forEach(w=>{
-    h=h.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),
-      `<span class="hw">${w}</span>`);
-  });
-  document.getElementById('text-box').innerHTML=h;
+  let h=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+           .replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+  HW.forEach(w=>{h=h.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),'<span class="hw">'+w+'</span>');});
+  document.getElementById('tb').innerHTML=h;
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ═══════════════════════════
 // TTS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ═══════════════════════════
 function speakAll(text){
-  if(!('speechSynthesis' in window)) return;
+  if(!('speechSynthesis' in window))return;
   window.speechSynthesis.cancel();
-  const chunks=splitChunks(text,220);
-  let ci=0;
-  function next(){
-    if(!S.ttsOn||ci>=chunks.length){waveOff();return;}
+  const chunks=splitTTS(text,220);let ci=0;
+  function nxt(){
+    if(!S.ttsOn||ci>=chunks.length){wOff();return;}
     const u=new SpeechSynthesisUtterance(chunks[ci]);
-    u.lang='hi-IN'; u.rate=0.88; u.pitch=1.0; u.volume=S.vol;
-    const voices=window.speechSynthesis.getVoices();
-    const hv=voices.find(v=>v.lang.startsWith('hi'));
-    if(hv) u.voice=hv;
-    u.onstart=()=>waveOn();
-    u.onend=()=>{ci++;next();};
-    u.onerror=()=>{ci++;next();};
+    u.lang='hi-IN';u.rate=.88;u.pitch=1;u.volume=S.vol;
+    const hv=window.speechSynthesis.getVoices().find(v=>v.lang.startsWith('hi'));
+    if(hv)u.voice=hv;
+    u.onstart=wOn;u.onend=()=>{ci++;nxt();};u.onerror=()=>{ci++;nxt();};
     window.speechSynthesis.speak(u);
   }
-  next();
+  nxt();
 }
-
-function splitChunks(text,max){
-  const sents=text.split(/(?<=[।॥.!?])\s*/);
-  const res=[];let cur='';
-  for(const s of sents){
-    if((cur+s).length>max&&cur){res.push(cur.trim());cur=s;}
-    else cur+=' '+s;
-  }
-  if(cur.trim()) res.push(cur.trim());
-  return res;
+function splitTTS(t,mx){
+  const ss=t.split(/(?<=।|॥|\.|\!|\?)\s*/);const res=[];let c='';
+  for(const s of ss){if((c+s).length>mx&&c){res.push(c.trim());c=s;}else c+=' '+s;}
+  if(c.trim())res.push(c.trim());return res;
 }
+function wOn(){document.querySelectorAll('.wb').forEach(b=>b.classList.add('a'));}
+function wOff(){document.querySelectorAll('.wb').forEach(b=>b.classList.remove('a'));}
 
-function waveOn(){document.querySelectorAll('.wb').forEach(b=>b.classList.add('a'));}
-function waveOff(){document.querySelectorAll('.wb').forEach(b=>b.classList.remove('a'));}
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ═══════════════════════════
 // CONTROLS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ═══════════════════════════
 document.getElementById('btn-play').onclick=()=>{
   if(S.ti>=S.news.length&&S.news){init();return;}
   if(S.playing){
-    S.playing=false;
-    clearTimeout(S.tTimer); clearTimeout(S.hlTimer);
-    if(S.ttsOn) window.speechSynthesis.pause();
-    setBtnPlay('PLAY','M8 5v14l11-7z');
-    setStatus('PAUSED');
-    document.getElementById('btn-play').classList.remove('on');
+    S.playing=false;clearTimeout(S.tT);clearTimeout(S.hlT);
+    if(S.ttsOn)window.speechSynthesis.pause();
+    setBP('PLAY','M8 5v14l11-7z');
+    document.getElementById('btn-play').classList.remove('on');setSt('PAUSED');
   }else{
-    S.playing=true;
-    if(S.ttsOn) window.speechSynthesis.resume();
-    setBtnPlay('PAUSE','M6 19h4V5H6v14zm8-14v14h4V5h-4z');
-    document.getElementById('btn-play').classList.add('on');
-    setStatus('TYPING');
-    if(!S.hlDone) typeHL(); else typeBody();
+    S.playing=true;if(S.ttsOn)window.speechSynthesis.resume();
+    setBP('PAUSE','M6 19h4V5H6v14zm8-14v14h4V5h-4z');
+    document.getElementById('btn-play').classList.add('on');setSt('TYPING');
+    if(!S.hlDone)typeHL();else typeBody();
   }
 };
-
 document.getElementById('btn-tts').onclick=()=>{
   S.ttsOn=!S.ttsOn;
-  document.getElementById('tts-lbl').textContent=S.ttsOn?'ON':'OFF';
+  document.getElementById('ttslbl').textContent=S.ttsOn?'ON':'OFF';
   document.getElementById('btn-tts').classList.toggle('on',S.ttsOn);
-  if(!S.ttsOn){window.speechSynthesis.cancel();waveOff();}
-  else if(S.playing&&S.news){
-    const rem=S.news.slice(S.ti);
-    if(rem.length>20) speakAll(rem);
-  }
+  if(!S.ttsOn){window.speechSynthesis.cancel();wOff();}
+  else if(S.playing&&S.news){const r=S.news.slice(S.ti);if(r.length>15)speakAll(r);}
 };
+document.getElementById('sl-spd').oninput=e=>{S.speed=parseInt(e.target.value);document.getElementById('spdval').textContent=S.speed;};
+document.getElementById('sl-vol').oninput=e=>S.vol=parseFloat(e.target.value);
 
-document.getElementById('sl-speed').oninput=e=>{
-  S.speed=parseInt(e.target.value);
-  document.getElementById('spd-val').textContent=S.speed;
-};
-document.getElementById('sl-vol').oninput=e=>{ S.vol=parseFloat(e.target.value); };
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// HELPERS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-function setBtnPlay(txt,path){
+function setBP(txt,path){
   document.getElementById('btn-play').innerHTML=
-    `<svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:currentColor"><path d="${path}"/></svg>${txt}`;
+    '<svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:currentColor"><path d="'+path+'"/></svg>'+txt;
 }
-function setStatus(v){ document.getElementById('status-val').textContent=v; }
+function setSt(v){document.getElementById('stval').textContent=v;}
 function stopAll(){
-  S.playing=false;
-  clearTimeout(S.tTimer); clearTimeout(S.hlTimer); clearInterval(S.photoTimer);
-  if('speechSynthesis' in window) window.speechSynthesis.cancel();
-  waveOff();
+  S.playing=false;clearTimeout(S.tT);clearTimeout(S.hlT);clearInterval(S.photoT);
+  if('speechSynthesis' in window)window.speechSynthesis.cancel();wOff();
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ═══════════════════════════
 // DEMO
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ═══════════════════════════
 function runDemo(){
   document.getElementById('i-head').value='स्पा की आड़ में देहव्यापार का काला साम्राज्य';
-  document.getElementById('i-kw').value='lucknow india, police patrol night, india justice court, crime scene, city street india';
-  document.getElementById('i-ukey').value='';
-  document.getElementById('i-news').value=`लखनऊ। उत्तर प्रदेश की राजधानी लखनऊ में इन दिनों एक अजीब दोहरा खेल चल रहा है। बाहर से देखने पर ये आधुनिक स्पा सेंटर दिखते हैं — चमकते बोर्ड, सजी-धजी दुकानें, पेशेवर नाम।
-
-लेकिन इनकी चमकदार बाहरी दीवारों के पीछे एक घिनौना सच छुपा है — देहव्यापार का संगठित, सुनियोजित और तकनीक-संचालित धंधा। जो महिलाओं की मजबूरी को नीलाम करता है, कानून की आँखों में धूल झोंकता है।
-
-आलमबाग, कृष्णानगर और एलडीए कालोनी में तो पूरी स्पा सेंटरों की मंडी लगी है। हर गली में दो-दो, तीन-तीन स्पा — जहाँ शराब, सिगरेट के साथ जिस्म भी परोसा जाता है।
-
-पुलिस को ह्यूमन ट्रैफिकिंग के तारों से इनकी जाँच जोड़नी होगी। यह रोजाना नई लड़कियाँ कहाँ से लाते हैं? कोई बड़ा गैंग तो काम नहीं कर रहा?`;
-  startFromModal();
+  document.getElementById('i-kw').value='investigation,police,justice,crime,city,report';
+  document.getElementById('i-news').value=
+    'लखनऊ। उत्तर प्रदेश की राजधानी लखनऊ में इन दिनों एक अजीब दोहरा खेल चल रहा है।\n\n'+
+    'आलमबाग, कृष्णानगर और एलडीए कालोनी में स्पा सेंटरों की मंडी लगी है। पुलिस को ह्यूमन ट्रैफिकिंग के तारों से जाँच जोड़नी होगी।\n\n'+
+    'यह रोजाना नई लड़कियाँ कहाँ से लाते हैं? कोई बड़ा गैंग तो काम नहीं कर रहा?';
+  go();
 }
 
-// preload voices
 if('speechSynthesis' in window){
   window.speechSynthesis.getVoices();
   window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
 }
-
-// open modal on start
-modal.style.display='flex';
+mbg.style.display='flex';
 </script>
 </body>
 </html>
