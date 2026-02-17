@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewsReader — खोजी पत्रकारिता</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:      #e63946;
+  --red-dark: #8b1a22;
+  --gold:     #f4a261;
+  --cyan:     #00d4ff;
+  --green:    #39d353;
+  --bg:       #08080e;
+  --bg2:      #0e0e18;
+  --bg3:      #14141f;
+  --border:   #222233;
+  --text:     #ddd8cc;
+  --muted:    #555566;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',monospace}
+
+/* scanline */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.07) 3px,rgba(0,0,0,.07) 4px);pointer-events:none;z-index:9999}
+
+/* ── TOPBAR ── */
+#topbar{height:48px;background:var(--red);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0;position:relative;overflow:hidden}
+#topbar::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 38px,rgba(255,255,255,.05) 38px,rgba(255,255,255,.05) 39px)}
+.tb-brand{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:5px;color:#fff;position:relative}
+.tb-brand em{color:var(--bg);font-style:normal}
+#live-pill{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:3px;color:#fff;font-weight:700;position:relative}
+#live-pill::before{content:'';width:8px;height:8px;background:#fff;border-radius:50%;animation:livepulse 1s infinite}
+@keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.2;transform:scale(.8)}}
+#clock{font-size:12px;color:rgba(255,255,255,.8);letter-spacing:2px}
+
+/* ── TICKER ── */
+#ticker{height:30px;background:#0a0a14;border-bottom:1px solid var(--border);display:flex;align-items:center;overflow:hidden;flex-shrink:0}
+.ticker-badge{background:var(--red);color:#fff;font-size:9px;letter-spacing:3px;font-weight:700;padding:0 14px;height:100%;display:flex;align-items:center;flex-shrink:0}
+.ticker-track{overflow:hidden;flex:1;height:100%;display:flex;align-items:center}
+.ticker-inner{white-space:nowrap;animation:scroll 35s linear infinite;font-size:11px;letter-spacing:.5px;color:rgba(255,255,255,.6)}
+@keyframes scroll{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
+
+/* ── APP SHELL ── */
+#app{display:flex;flex-direction:column;height:calc(100vh - 78px)}
+#split{display:grid;grid-template-columns:1fr 1fr;flex:1;min-height:0}
+
+/* ── LEFT PANEL ── */
+#left{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.phead{padding:10px 18px;border-bottom:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.plabel{font-size:9px;letter-spacing:3px;color:var(--red);font-weight:700;text-transform:uppercase}
+.psep{flex:1;height:1px;background:var(--border)}
+
+/* progress */
+#pbar-wrap{height:3px;background:var(--border);flex-shrink:0}
+#pbar{height:100%;width:0%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .4s}
+
+/* text area */
+#news-scroll{flex:1;overflow-y:auto;padding:24px 26px 16px;scroll-behavior:smooth}
+#news-scroll::-webkit-scrollbar{width:3px}
+#news-scroll::-webkit-scrollbar-track{background:var(--bg)}
+#news-scroll::-webkit-scrollbar-thumb{background:var(--red-dark);border-radius:2px}
+
+#headline-box{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--red);line-height:1.2;margin-bottom:20px;border-left:3px solid var(--red);padding-left:12px;min-height:34px}
+#text-box{font-family:'Tiro Devanagari Hindi',serif;font-size:18px;line-height:2;color:var(--text);word-break:break-word;white-space:pre-wrap}
+.cursor{display:inline-block;width:2px;height:1.1em;background:var(--cyan);margin-left:2px;vertical-align:text-bottom;animation:blink .65s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.hw{background:rgba(230,57,70,.16);color:var(--gold);border-radius:2px;padding:0 3px}
+
+/* ── RIGHT PANEL ── */
+#right{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#photo-stage{flex:1;position:relative;overflow:hidden;background:#000}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease;display:flex;align-items:center;justify-content:center}
+.slide.on{opacity:1}
+.slide img{width:100%;height:100%;object-fit:cover;filter:saturate(.65) contrast(1.08)}
+.slide::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 45%,rgba(0,0,0,.9) 100%)}
+#photo-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--muted);font-size:11px;letter-spacing:2px;z-index:5}
+.spin{width:36px;height:36px;border:2px solid var(--border);border-top-color:var(--red);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#photo-meta{position:absolute;bottom:0;left:0;right:0;padding:14px 18px;z-index:10;display:flex;justify-content:space-between;align-items:flex-end}
+#kw-tag{background:rgba(230,57,70,.85);color:#fff;font-size:9px;letter-spacing:2px;padding:4px 10px;text-transform:uppercase;font-weight:700}
+#src-badge{font-size:9px;color:rgba(255,255,255,.35);letter-spacing:.5px;text-align:right;max-width:200px}
+#photo-dots{display:flex;gap:5px;justify-content:center;padding:10px;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--border);cursor:pointer;transition:all .25s}
+.dot.on{background:var(--red);transform:scale(1.5)}
+#photo-counter{position:absolute;top:12px;left:12px;z-index:20;font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.4)}
+#photo-src-mode{position:absolute;top:12px;right:12px;z-index:20;font-size:9px;letter-spacing:2px;padding:3px 8px;border:1px solid;text-transform:uppercase}
+#photo-src-mode.real{color:var(--cyan);border-color:var(--cyan)}
+#photo-src-mode.ai{color:var(--gold);border-color:var(--gold)}
+
+/* ── CONTROLS ── */
+#ctrl{height:58px;background:var(--bg3);border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;flex-shrink:0}
+.btn{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:7px 16px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;cursor:pointer;text-transform:uppercase;transition:all .2s;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:hover{border-color:var(--red);color:var(--red)}
+.btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.btn svg{width:13px;height:13px;fill:currentColor;flex-shrink:0}
+.ctrl-sep{width:1px;height:28px;background:var(--border);flex-shrink:0}
+
+label.ctrl-lbl{font-size:9px;letter-spacing:2px;color:var(--muted);flex-shrink:0}
+input[type=range].sl{-webkit-appearance:none;height:3px;background:var(--border);outline:none;border-radius:2px;cursor:pointer}
+input[type=range].sl::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;cursor:pointer}
+#sl-speed::-webkit-slider-thumb{background:var(--red)}
+#sl-vol::-webkit-slider-thumb{background:var(--cyan)}
+#sl-speed{width:80px}
+#sl-vol{width:60px}
+
+.ctrl-r{margin-left:auto;display:flex;align-items:center;gap:10px}
+#status-lbl{font-size:9px;letter-spacing:2px;color:var(--muted)}
+#status-val{color:var(--green)}
+
+/* waveform */
+#wave{display:flex;align-items:center;gap:2px;height:20px}
+.wb{width:2px;background:var(--cyan);border-radius:1px;height:3px}
+.wb.a{animation:wa var(--d) ease-in-out infinite alternate}
+@keyframes wa{to{height:18px}}
+
+/* ── MODAL ── */
+#modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:500;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+#modal{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--red);width:min(720px,95vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.mhead{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.mhead h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:4px;color:var(--red)}
+.mbody{padding:18px 22px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.mfoot{padding:14px 22px;border-top:1px solid var(--border);background:var(--bg3);display:flex;gap:10px;justify-content:flex-end;flex-shrink:0}
+.flbl{font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:5px}
+input.fi,textarea.fi{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 12px;font-family:'Tiro Devanagari Hindi',serif;font-size:16px;outline:none;width:100%;transition:border-color .2s;resize:none}
+input.fi{font-family:'IBM Plex Mono',monospace;font-size:13px}
+input.fi:focus,textarea.fi:focus{border-color:var(--red)}
+textarea.fi{height:175px;line-height:1.75}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tip{font-size:9px;color:var(--muted);letter-spacing:.5px;padding:8px 0;border-top:1px solid var(--border);line-height:1.8}
+.btn-x{background:none;border:1px solid var(--border);color:var(--muted);width:30px;height:30px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.btn-x:hover{border-color:var(--red);color:var(--red)}
+.btn-p{background:var(--red);border:none;color:#fff;padding:9px 26px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:3px;cursor:pointer;text-transform:uppercase;transition:opacity .2s}
+.btn-p:hover{opacity:.85}
+.btn-g{background:none;border:1px solid var(--border);color:var(--muted);padding:9px 18px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;cursor:pointer;text-transform:uppercase;transition:all .2s}
+.btn-g:hover{border-color:var(--text);color:var(--text)}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="tb-brand">📡 <em>NEWS</em>READER</div>
+  <div id="live-pill">LIVE</div>
+  <div id="clock">--:--:--</div>
+</div>
+
+<div id="ticker">
+  <div class="ticker-badge">ब्रेकिंग</div>
+  <div class="ticker-track"><div class="ticker-inner" id="ticker-txt">खोजी पत्रकारिता प्रणाली तैयार है &nbsp;●&nbsp; अपनी खबर लोड करें &nbsp;●&nbsp; Photos auto-fetch होंगी &nbsp;●&nbsp; TTS बोलेगा &nbsp;●&nbsp;</div></div>
+</div>
+
+<div id="app">
+  <div id="split">
+
+    <!-- LEFT -->
+    <div id="left">
+      <div class="phead">
+        <div class="plabel">📰 LIVE FEED</div>
+        <div class="psep"></div>
+        <div id="wave">
+          <div class="wb" style="--d:.4s"></div><div class="wb" style="--d:.7s"></div>
+          <div class="wb" style="--d:.3s"></div><div class="wb" style="--d:.9s"></div>
+          <div class="wb" style="--d:.5s"></div><div class="wb" style="--d:.6s"></div>
+          <div class="wb" style="--d:.4s"></div><div class="wb" style="--d:.8s"></div>
+        </div>
+      </div>
+      <div id="pbar-wrap"><div id="pbar"></div></div>
+      <div id="news-scroll">
+        <div id="headline-box"></div>
+        <div id="text-box"></div><span class="cursor" id="cur"></span>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div id="right">
+      <div class="phead">
+        <div class="plabel">📸 AUTO PHOTO</div>
+        <div class="psep"></div>
+        <div id="photo-status-lbl" style="font-size:9px;letter-spacing:2px;color:var(--muted)">STANDBY</div>
+      </div>
+      <div id="photo-stage">
+        <div id="photo-overlay"><div class="spin"></div><div>फोटो खोज रहे हैं...</div></div>
+        <div id="photo-counter">0 / 0</div>
+        <div id="photo-src-mode" class="real">—</div>
+        <div id="photo-meta">
+          <div id="kw-tag">—</div>
+          <div id="src-badge">—</div>
+        </div>
+      </div>
+      <div id="photo-dots"></div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div id="ctrl">
+    <button class="btn" id="btn-load">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>
+      LOAD
+    </button>
+    <button class="btn" id="btn-play">
+      <svg viewBox="0 0 24 24" id="play-ico"><path d="M8 5v14l11-7z"/></svg>
+      PLAY
+    </button>
+    <button class="btn" id="btn-tts">
+      <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.97z"/></svg>
+      TTS&nbsp;<span id="tts-lbl">OFF</span>
+    </button>
+    <div class="ctrl-sep"></div>
+    <label class="ctrl-lbl">VOL</label>
+    <input type="range" class="sl" id="sl-vol" min="0" max="1" step="0.05" value="0.85">
+    <div class="ctrl-sep"></div>
+    <label class="ctrl-lbl">SPEED</label>
+    <input type="range" class="sl" id="sl-speed" min="15" max="130" value="50">
+    <span id="spd-val" style="font-size:9px;color:var(--muted);letter-spacing:1px">50</span>
+    <div class="ctrl-r">
+      <div id="status-lbl">STATUS: <span id="status-val">READY</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-bg">
+  <div id="modal">
+    <div class="mhead">
+      <h2>📰 NEWS SETUP</h2>
+      <button class="btn-x" id="mc">✕</button>
+    </div>
+    <div class="mbody">
+      <div>
+        <div class="flbl">📌 Headline</div>
+        <input class="fi" id="i-head" type="text" placeholder="मुख्य शीर्षक यहाँ लिखें..." value="स्पा की आड़ में देहव्यापार का काला साम्राज्य">
+      </div>
+      <div class="frow">
+        <div>
+          <div class="flbl">🔑 Photo Keywords (English, comma-separated)</div>
+          <input class="fi" id="i-kw" type="text" placeholder="lucknow, police, crime" value="lucknow india, police patrol, crime investigation, india justice, city night">
+        </div>
+        <div>
+          <div class="flbl">🔑 Unsplash Access Key (वैकल्पिक — खाली = AI photos)</div>
+          <input class="fi" id="i-ukey" type="text" placeholder="खाली छोड़ें → AI photos auto आएंगी">
+        </div>
+      </div>
+      <div>
+        <div class="flbl">📝 News Text (खबर पेस्ट करें)</div>
+        <textarea class="fi" id="i-news">लखनऊ। उत्तर प्रदेश की राजधानी लखनऊ में इन दिनों एक अजीब दोहरा खेल चल रहा है। बाहर से देखने पर ये आधुनिक स्पा सेंटर दिखते हैं — चमकते बोर्ड, सजी-धजी दुकानें, पेशेवर नाम। लेकिन इनकी चमकदार बाहरी दीवारों के पीछे एक घिनौना सच छुपा है — देहव्यापार का संगठित, सुनियोजित और तकनीक-संचालित धंधा।
+
+आलमबाग, कृष्णानगर और एलडीए कालोनी में तो पूरी की पूरी स्पा सेंटरों की मंडी लगी है। इन इलाकों में हर गली में दो-दो, तीन-तीन स्पा चल रहे हैं — जहाँ शराब, बीयर, सिगरेट के साथ जिस्म भी परोसा जा रहा है।
+
+पुलिस को ह्यूमन ट्रैफिकिंग में भी इनके तारों को जोड़कर जाँच करने की जरूरत है। यह रोजाना नई-नई लड़कियाँ लाते कहाँ से हैं? कोई बड़ा गैंग तो इन सबके पीछे काम नहीं कर रहा?</textarea>
+      </div>
+      <div class="tip">
+        💡 <strong>Photos:</strong> Unsplash key → real news photos &nbsp;|&nbsp; Key खाली → AI-generated photos (Pollinations, बिल्कुल free)<br>
+        📌 Free Unsplash key: <strong>unsplash.com/developers</strong> → New Application → copy "Access Key"<br>
+        🌐 <strong>GitHub Pages:</strong> इस index.html को repo में डालें → Settings → Pages → Deploy
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn-g" id="btn-demo">▷ DEMO</button>
+      <button class="btn-p" id="btn-start">▶ शुरू करें</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// STATE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const S = {
+  headline:'', news:'', keywords:[], ukey:'',
+  photos:[], curPhoto:0,
+  ti:0, hlDone:false,
+  playing:false, ttsOn:false,
+  tTimer:null, hlTimer:null, photoTimer:null,
+  speed:50, vol:0.85,
+  buf:'',
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CLOCK
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const clock = ()=>{
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('hi-IN',{hour12:false});
+};
+setInterval(clock,1000); clock();
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// MODAL
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const modal = document.getElementById('modal-bg');
+document.getElementById('btn-load').onclick = ()=>modal.style.display='flex';
+document.getElementById('mc').onclick = ()=>modal.style.display='none';
+document.getElementById('btn-start').onclick = startFromModal;
+document.getElementById('btn-demo').onclick = runDemo;
+
+function startFromModal(){
+  S.headline = document.getElementById('i-head').value.trim();
+  S.news     = document.getElementById('i-news').value.trim();
+  S.keywords = document.getElementById('i-kw').value.split(',').map(k=>k.trim()).filter(Boolean);
+  S.ukey     = document.getElementById('i-ukey').value.trim();
+  if(!S.news){alert('कृपया खबर का टेक्स्ट डालें।');return;}
+  modal.style.display='none';
+  init();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// INIT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function init(){
+  stopAll();
+  Object.assign(S,{ti:0,hlDone:false,curPhoto:0,photos:[],buf:''});
+  document.getElementById('headline-box').textContent='';
+  document.getElementById('text-box').textContent='';
+  document.getElementById('pbar').style.width='0%';
+  document.getElementById('photo-dots').innerHTML='';
+  document.getElementById('photo-stage').querySelectorAll('.slide').forEach(e=>e.remove());
+  document.getElementById('photo-overlay').style.display='flex';
+  document.getElementById('cur').style.display='inline-block';
+  setStatus('INITIALIZING');
+
+  // ticker
+  document.getElementById('ticker-txt').textContent =
+    '  '+S.headline+'  ●  '+S.keywords.join(' | ')+'  ●  LIVE  ●  ';
+
+  buildPhotos().then(()=>{
+    startTyping();
+    startSlideshow();
+  });
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// PHOTO SYSTEM: Unsplash → Pollinations AI fallback
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function buildPhotos(){
+  setStatus('FETCHING PHOTOS');
+  document.getElementById('photo-status-lbl').textContent='FETCHING...';
+  const kws = S.keywords.length ? S.keywords : ['india city','crime','justice','news'];
+  let photos=[], mode='ai';
+
+  // ── Try Unsplash if key provided ──
+  if(S.ukey){
+    try{
+      for(const q of kws.slice(0,5)){
+        const r = await fetch(
+          `https://api.unsplash.com/search/photos?query=${encodeURIComponent(q)}&per_page=2&orientation=landscape`,
+          {headers:{Authorization:`Client-ID ${S.ukey}`}}
+        );
+        if(r.ok){
+          const d = await r.json();
+          d.results.forEach(p=>photos.push({
+            url: p.urls.regular+'&w=900&q=75',
+            kw:  q,
+            credit: `📷 ${p.user.name} · Unsplash`,
+            mode:'real'
+          }));
+        }
+      }
+      if(photos.length) mode='real';
+    }catch(e){ console.warn('Unsplash error:',e); }
+  }
+
+  // ── Pollinations AI fallback (always free, no key) ──
+  if(photos.length < 4){
+    const aiKws = kws.slice(0,6);
+    for(const q of aiKws){
+      const prompt = encodeURIComponent(
+        `photojournalism news photo about "${q}", cinematic, dramatic lighting, high resolution`
+      );
+      const seed = Math.floor(Math.random()*99999);
+      photos.push({
+        url:  `https://image.pollinations.ai/prompt/${prompt}?width=900&height=506&seed=${seed}&nologo=true`,
+        kw:   q,
+        credit:'🤖 AI Generated · Pollinations',
+        mode:'ai'
+      });
+    }
+    if(!S.ukey || !photos.some(p=>p.mode==='real')) mode='ai';
+  }
+
+  S.photos = photos;
+  document.getElementById('photo-status-lbl').textContent =
+    mode==='real' ? `${photos.filter(p=>p.mode==='real').length} REAL PHOTOS` : `AI PHOTOS`;
+  renderSlides(mode);
+}
+
+function renderSlides(mode){
+  const stage = document.getElementById('photo-stage');
+  stage.querySelectorAll('.slide').forEach(e=>e.remove());
+  document.getElementById('photo-overlay').style.display='none';
+  document.getElementById('photo-dots').innerHTML='';
+
+  S.photos.forEach((p,i)=>{
+    const div = document.createElement('div');
+    div.className='slide'+(i===0?' on':'');
+    div.dataset.i=i;
+    const img=document.createElement('img');
+    img.src=p.url; img.alt=p.kw; img.loading='lazy';
+    // placeholder blur while loading
+    img.style.filter='saturate(.65) contrast(1.08) blur(8px)';
+    img.onload=()=>{ img.style.transition='filter .8s'; img.style.filter='saturate(.65) contrast(1.08) blur(0)'; };
+    div.appendChild(img);
+    stage.appendChild(div);
+
+    const dot=document.createElement('div');
+    dot.className='dot'+(i===0?' on':'');
+    dot.onclick=()=>showPhoto(i);
+    document.getElementById('photo-dots').appendChild(dot);
+  });
+
+  showPhoto(0,mode);
+}
+
+function showPhoto(i, modeOverride){
+  if(!S.photos.length) return;
+  S.curPhoto=i;
+  document.querySelectorAll('.slide').forEach((s,j)=>s.classList.toggle('on',j===i));
+  document.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('on',j===i));
+  const p=S.photos[i];
+  document.getElementById('kw-tag').textContent=p.kw.toUpperCase();
+  document.getElementById('src-badge').textContent=p.credit;
+  document.getElementById('photo-counter').textContent=`${i+1} / ${S.photos.length}`;
+  const modeEl=document.getElementById('photo-src-mode');
+  const m = modeOverride || p.mode;
+  modeEl.textContent = m==='real'?'REAL PHOTO':'AI PHOTO';
+  modeEl.className=''; modeEl.id='photo-src-mode';
+  modeEl.classList.add(m==='real'?'real':'ai');
+}
+
+function startSlideshow(){
+  clearInterval(S.photoTimer);
+  S.photoTimer=setInterval(()=>{
+    const nx=(S.curPhoto+1)%S.photos.length;
+    showPhoto(nx);
+    // sync keyword badge with reading progress
+    const prog = S.ti/Math.max(S.news.length,1);
+    const ki=Math.min(Math.floor(prog*S.keywords.length),S.keywords.length-1);
+    if(S.keywords[ki]) document.getElementById('kw-tag').textContent=S.keywords[ki].toUpperCase();
+  },5500);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TYPING ENGINE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function startTyping(){
+  S.playing=true;
+  setBtnPlay('PAUSE','M6 19h4V5H6v14zm8-14v14h4V5h-4z');
+  setStatus('TYPING');
+  typeHL();
+}
+
+function typeHL(){
+  if(S.hlDone){typeBody();return;}
+  const el=document.getElementById('headline-box');
+  const txt=S.headline;
+  let i=0;
+  function t(){
+    if(!S.playing) return;
+    if(i<txt.length){el.textContent+=txt[i++];S.hlTimer=setTimeout(t,S.speed*.55);}
+    else{S.hlDone=true;setTimeout(typeBody,500);}
+  }
+  t();
+}
+
+// Highlight keyword list (add your own)
+const HW=['लखनऊ','पुलिस','स्पा','मानव तस्करी','ह्यूमन ट्रैफिकिंग','गिरोह','अपराध','पीड़ित','AHTU','STF','धंधा','गैंग','आलमबाग','गोमतीनगर','हजरतगंज','जानकीपुरम','यूपी','उत्तर प्रदेश'];
+
+function typeBody(){
+  if(!S.playing) return;
+  const el=document.getElementById('text-box');
+  const txt=S.news;
+
+  if(S.ttsOn && S.ti===0) speakAll(txt);
+
+  function tick(){
+    if(!S.playing) return;
+    if(S.ti>=txt.length){
+      document.getElementById('cur').style.display='none';
+      setStatus('COMPLETE');
+      setBtnPlay('REPLAY','M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z');
+      document.getElementById('btn-play').classList.remove('on');
+      return;
+    }
+    S.buf+=txt[S.ti++];
+    const pct=(S.ti/txt.length)*100;
+    document.getElementById('pbar').style.width=pct+'%';
+    renderBody(S.buf);
+    const sc=document.getElementById('news-scroll');
+    sc.scrollTop=sc.scrollHeight;
+
+    const ch=txt[S.ti-1];
+    let d=S.speed;
+    if('।॥.!?।'.includes(ch)) d=S.speed*9;
+    else if(',:;—–'.includes(ch)) d=S.speed*4;
+    else if(ch===' ') d=S.speed*1.6;
+    S.tTimer=setTimeout(tick,d);
+  }
+  tick();
+}
+
+function renderBody(raw){
+  let h = raw
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+  HW.forEach(w=>{
+    h=h.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),
+      `<span class="hw">${w}</span>`);
+  });
+  document.getElementById('text-box').innerHTML=h;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TTS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function speakAll(text){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const chunks=splitChunks(text,220);
+  let ci=0;
+  function next(){
+    if(!S.ttsOn||ci>=chunks.length){waveOff();return;}
+    const u=new SpeechSynthesisUtterance(chunks[ci]);
+    u.lang='hi-IN'; u.rate=0.88; u.pitch=1.0; u.volume=S.vol;
+    const voices=window.speechSynthesis.getVoices();
+    const hv=voices.find(v=>v.lang.startsWith('hi'));
+    if(hv) u.voice=hv;
+    u.onstart=()=>waveOn();
+    u.onend=()=>{ci++;next();};
+    u.onerror=()=>{ci++;next();};
+    window.speechSynthesis.speak(u);
+  }
+  next();
+}
+
+function splitChunks(text,max){
+  const sents=text.split(/(?<=[।॥.!?])\s*/);
+  const res=[];let cur='';
+  for(const s of sents){
+    if((cur+s).length>max&&cur){res.push(cur.trim());cur=s;}
+    else cur+=' '+s;
+  }
+  if(cur.trim()) res.push(cur.trim());
+  return res;
+}
+
+function waveOn(){document.querySelectorAll('.wb').forEach(b=>b.classList.add('a'));}
+function waveOff(){document.querySelectorAll('.wb').forEach(b=>b.classList.remove('a'));}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CONTROLS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+document.getElementById('btn-play').onclick=()=>{
+  if(S.ti>=S.news.length&&S.news){init();return;}
+  if(S.playing){
+    S.playing=false;
+    clearTimeout(S.tTimer); clearTimeout(S.hlTimer);
+    if(S.ttsOn) window.speechSynthesis.pause();
+    setBtnPlay('PLAY','M8 5v14l11-7z');
+    setStatus('PAUSED');
+    document.getElementById('btn-play').classList.remove('on');
+  }else{
+    S.playing=true;
+    if(S.ttsOn) window.speechSynthesis.resume();
+    setBtnPlay('PAUSE','M6 19h4V5H6v14zm8-14v14h4V5h-4z');
+    document.getElementById('btn-play').classList.add('on');
+    setStatus('TYPING');
+    if(!S.hlDone) typeHL(); else typeBody();
+  }
+};
+
+document.getElementById('btn-tts').onclick=()=>{
+  S.ttsOn=!S.ttsOn;
+  document.getElementById('tts-lbl').textContent=S.ttsOn?'ON':'OFF';
+  document.getElementById('btn-tts').classList.toggle('on',S.ttsOn);
+  if(!S.ttsOn){window.speechSynthesis.cancel();waveOff();}
+  else if(S.playing&&S.news){
+    const rem=S.news.slice(S.ti);
+    if(rem.length>20) speakAll(rem);
+  }
+};
+
+document.getElementById('sl-speed').oninput=e=>{
+  S.speed=parseInt(e.target.value);
+  document.getElementById('spd-val').textContent=S.speed;
+};
+document.getElementById('sl-vol').oninput=e=>{ S.vol=parseFloat(e.target.value); };
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// HELPERS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function setBtnPlay(txt,path){
+  document.getElementById('btn-play').innerHTML=
+    `<svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:currentColor"><path d="${path}"/></svg>${txt}`;
+}
+function setStatus(v){ document.getElementById('status-val').textContent=v; }
+function stopAll(){
+  S.playing=false;
+  clearTimeout(S.tTimer); clearTimeout(S.hlTimer); clearInterval(S.photoTimer);
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  waveOff();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// DEMO
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function runDemo(){
+  document.getElementById('i-head').value='स्पा की आड़ में देहव्यापार का काला साम्राज्य';
+  document.getElementById('i-kw').value='lucknow india, police patrol night, india justice court, crime scene, city street india';
+  document.getElementById('i-ukey').value='';
+  document.getElementById('i-news').value=`लखनऊ। उत्तर प्रदेश की राजधानी लखनऊ में इन दिनों एक अजीब दोहरा खेल चल रहा है। बाहर से देखने पर ये आधुनिक स्पा सेंटर दिखते हैं — चमकते बोर्ड, सजी-धजी दुकानें, पेशेवर नाम।
+
+लेकिन इनकी चमकदार बाहरी दीवारों के पीछे एक घिनौना सच छुपा है — देहव्यापार का संगठित, सुनियोजित और तकनीक-संचालित धंधा। जो महिलाओं की मजबूरी को नीलाम करता है, कानून की आँखों में धूल झोंकता है।
+
+आलमबाग, कृष्णानगर और एलडीए कालोनी में तो पूरी स्पा सेंटरों की मंडी लगी है। हर गली में दो-दो, तीन-तीन स्पा — जहाँ शराब, सिगरेट के साथ जिस्म भी परोसा जाता है।
+
+पुलिस को ह्यूमन ट्रैफिकिंग के तारों से इनकी जाँच जोड़नी होगी। यह रोजाना नई लड़कियाँ कहाँ से लाते हैं? कोई बड़ा गैंग तो काम नहीं कर रहा?`;
+  startFromModal();
+}
+
+// preload voices
+if('speechSynthesis' in window){
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
+}
+
+// open modal on start
+modal.style.display='flex';
+</script>
+</body>
+</html>
